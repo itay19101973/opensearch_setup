@@ -1,0 +1,70 @@
+services:
+
+  # ----------------------------------------------------------------------
+  # OPENSEARCH SERVICES
+  # ----------------------------------------------------------------------
+  opensearch-node1:
+    image: opensearchproject/opensearch:latest
+    container_name: opensearch-node1
+    environment:
+      - cluster.name=opensearch-cluster
+      - node.name=opensearch-node1
+      - discovery.type=single-node
+      - bootstrap.memory_lock=false
+      - "OPENSEARCH_JAVA_OPTS=-Xms2g -Xmx2g"
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=ItayMijan19101973!?
+      - node.roles=cluster_manager,data,ingest,ml
+      - plugins.anomaly_detection.enabled=true
+      - plugins.anomaly_detection.max_batch_task_per_node=5
+      - plugins.anomaly_detection.batch_task_piece_size=1000
+      - plugins.anomaly_detection.batch_task_piece_interval_seconds=3
+      - plugins.anomaly_detection.max_old_ad_task_docs_per_detector=10
+      - plugins.anomaly_detection.request_timeout=600s
+      - plugins.anomaly_detection.max_model_size_per_node=100
+      - plugins.anomaly_detection.model_max_size_percent=0.5
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - ./opensearch_data_backup:/usr/share/opensearch/data
+    ports:
+      - 9200:9200
+      - 9600:9600
+    networks:
+      - opensearch-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -k -u admin:ItayMijan19101973!? https://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:latest
+    container_name: opensearch-dashboards
+    depends_on:
+      opensearch-node1:
+        condition: service_healthy
+    ports:
+      - 5601:5601
+    expose:
+      - "5601"
+    environment:
+      - OPENSEARCH_HOSTS=["https://opensearch-node1:9200"]
+      - OPENSEARCH_USERNAME=admin
+      - OPENSEARCH_PASSWORD=ItayMijan19101973!?
+      - SERVER_HOST=0.0.0.0
+      - OPENSEARCH_SSL_VERIFICATIONMODE=none
+    volumes:
+      - ./opensearch_dashboard.yml:/usr/share/opensearch-dashboards/config/opensearch_dashboard.yml
+    networks:
+      - opensearch-net
+networks:
+  opensearch-net: {}
+
+volumes:
+  opensearch-data1:

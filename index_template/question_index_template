@@ -1,0 +1,116 @@
+PUT _index_template/question_log_full_template
+{
+  "index_patterns": ["question_log-logs-*"],
+  "priority": 100,
+  "template": {
+    "settings": {
+      "index": {
+        "number_of_replicas": 0,
+        "number_of_shards": 1,
+        "refresh_interval": "5s"
+      }
+    },
+    "mappings": {
+      "properties": {
+        // --- System Fields ---
+        "@timestamp": { "type": "date" },
+        "app_name": { "type": "keyword" },
+        "level": { "type": "keyword" },
+
+        // REQUIRED: Keep the raw log line as text, searchable with .keyword for exact matching
+        "message": {
+          "type": "text",
+          "fields": { "keyword": { "type": "keyword", "ignore_above": 32766 } }
+        },
+
+        // --- Core ID Fields (Integer) ---
+        "QuestionId": { "type": "integer" },
+        "ChatId": { "type": "integer" },
+        "CreatedBy": { "type": "integer" },
+        "ModelId": { "type": "integer" },
+
+        "QueryForRetriever": {
+          "type": "text",
+          "fields": { "keyword": { "type": "keyword", "ignore_above": 32766 } }
+        },
+        "AnswerText": {
+          "type": "text",
+          "fields": { "keyword": { "type": "keyword", "ignore_above": 32766 } }
+        },
+        "InstructionsText": {
+          "type": "text",
+          "fields": { "keyword": { "type": "keyword", "ignore_above": 32766 } }
+        },
+
+        // --- Keyword/Categorical Fields ---
+        "Status": { "type": "keyword" },
+        "ExternalQuestionId": { "type": "keyword" },
+        "AnswerContentSource": { "type": "keyword" },
+        "QuestionContentSource": { "type": "keyword" },
+        "AnonymousId": { "type": "keyword" },
+        "Algorithm": { "type": "keyword" },
+        "PolicyRisk": { "type": "keyword" },
+        "PolicyName": { "type": "keyword" },
+        "PolicyAction": { "type": "keyword" },
+        "PolicyBlockingScope": { "type": "keyword" },
+        "QuestionSensitivityLevel": { "type": "keyword" },
+        "AnswerSensitivityLevel": { "type": "keyword" },
+        "UsageStatus": { "type": "keyword" },
+        "TopicsStatus": { "type": "keyword" },
+        "ClassificationStatus": { "type": "keyword" },
+        "AIModelType": { "type": "keyword" },
+        "SourceIP": { "type": "keyword" },
+        "PolicyEngineSource": { "type": "keyword" },
+        "ResponseMode": { "type": "keyword" },
+        "KnowledgeScope": { "type": "keyword" },
+        "PromptMode": { "type": "keyword" },
+        "QuestionProjectSource": { "type": "keyword" },
+        "QuestionType": { "type": "keyword" },
+        "AnswerSourceVerification": { "type": "keyword" },
+
+
+        // --- Numerical Fields ---
+        "Temperature": { "type": "float" },
+        "NumberOfChunks": { "type": "integer" },
+        "MaximumEffectiveContextTokens": { "type": "long" },
+        "MaxWordsInAnswer": { "type": "integer" },
+
+        // --- Boolean Fields ---
+        "IsArchived": { "type": "boolean" },
+        "UseSimilaritySearch": { "type": "boolean" },
+        "VerifySources": { "type": "boolean" },
+        "AnswerHelpful": { "type": "boolean" },
+
+        // --- Date Fields ---
+        "StatusLastUpdated": { "type": "date" },
+        "UsageStatusLastUpdated": { "type": "date" },
+        "TopicsStatusLastUpdated": { "type": "date" },
+        "ClassificationStatusLastUpdated": { "type": "date" },
+
+        // --- Nested JSON Field ---
+        "AdditionalInfo": {
+          "type": "object",
+          "properties": {
+            "source_verification": {
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "skipped": { "type": "boolean" },
+                "skip_reason": { "type": "keyword" },
+                "question_type": { "type": "keyword" }
+              }
+            },
+            "question_analysis": {
+              "properties": {
+                "conversation_starter": { "type": "boolean" },
+                "one_value_request": { "type": "boolean" },
+                "summary_request": { "type": "boolean" },
+                "document_review_request": { "type": "boolean" },
+                "analytics_request": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

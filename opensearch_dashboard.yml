@@ -1,0 +1,20 @@
+server.host: "0.0.0.0"
+opensearch.hosts: ["https://opensearch-node1:9200"]
+opensearch.ssl.verificationMode: none
+opensearch.username: "admin"
+opensearch.password: "ItayMijan19101973!?"
+
+csp.strict: false
+csp.rules:
+  - "img-src 'self' data: blob: http://10.0.0.93:8081"
+
+opensearchDashboards.branding:
+  applicationTitle: "Pragatix Dashboards"
+  useExpandedHeader: false
+  logo:
+    defaultUrl: "http://10.0.0.93:8081/branding/Pragatix_High_resolution_logo.svg"
+  mark:
+    defaultUrl: "http://10.0.0.93:8081/branding/Pragatix_icon_128x128.svg"
+  loadingLogo:
+    defaultUrl: "http://10.0.0.93:8081/branding/Pragatix_High_resolution_logo.svg"
+  faviconUrl: "http://10.0.0.93:8081/branding/Pragatix_icon_32x32.png"
